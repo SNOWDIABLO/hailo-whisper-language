@@ -37,6 +37,8 @@ Note on models / hardware (community findings, late 2026)
   decoder token (what this module does) is the reliable lever.
 """
 
+# --- Constantes du tokenizer Whisper ---
+
 # <|startoftranscript|> in the Whisper *multilingual* tokenizer.
 START_OF_TRANSCRIPT = 50258
 
@@ -53,12 +55,16 @@ WHISPER_LANGUAGE_IDS = {
 }
 
 
+# --- Fonctions ---
+
+# Renvoie l'id du token de langue à partir d'un code à 2 lettres.
 def language_token(lang: str) -> int:
     """Decoder token id for a 2-letter language code (e.g. 'fr'). Raises KeyError
     if unknown, see WHISPER_LANGUAGE_IDS or the Whisper tokenizer for more."""
     return WHISPER_LANGUAGE_IDS[lang.lower()]
 
 
+# Remplace la langue dans FORCED_DECODER_IDS du module, si sa forme est celle attendue.
 def force_language(module, lang: str = "fr") -> bool:
     """Replace the language in ``module.FORCED_DECODER_IDS`` with ``lang``.
 
@@ -67,9 +73,12 @@ def force_language(module, lang: str = "fr") -> bool:
     hailo-apps version is never patched blindly. Raises KeyError for an unknown
     language code.
     """
+    # Copie de la liste actuelle (vide si l'attribut est absent)
     ids = list(getattr(module, "FORCED_DECODER_IDS", None) or [])
+    # Vérifie la forme attendue : [<|sot|>, <|lang|>, ...]
     if len(ids) < 2 or ids[0] != START_OF_TRANSCRIPT:
         return False
+    # Remplace le token de langue et réinjecte la liste dans le module
     ids[1] = language_token(lang)
     module.FORCED_DECODER_IDS = ids
     return True

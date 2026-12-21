@@ -30,8 +30,9 @@ _BOILERPLATE = re.compile(
     r"(?:please\s+)?subscribe[^.]*|abonnez-?vous[^.]*|"
     r"untertitel[^.]*", re.I)
 
-# Présence d'au moins un caractère alphanumérique (accents inclus)
-_HAS_WORD = re.compile(r"[0-9A-Za-zÀ-ɏ]")   # letters incl. accented
+# Présence d'au moins une lettre ou un chiffre, dans n'importe quel alphabet
+# (avant : latin seulement, donc tout texte russe, chinois, arabe... était jeté)
+_HAS_WORD = re.compile(r"[^\W_]")   # any Unicode letter or digit
 
 
 # --- Fonction principale ---

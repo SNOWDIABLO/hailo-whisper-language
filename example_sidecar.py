@@ -15,6 +15,7 @@ Then from any client:
 
     import socket
     c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    c.settimeout(30)   # never wait forever on a stuck sidecar
     c.connect("/tmp/hailo_whisper.sock")
     c.sendall(b"/path/to/audio.wav")
     print(c.recv(65536).decode())
@@ -92,6 +93,8 @@ def main():
     while True:
         try:
             conn, _ = srv.accept()
+            # Un client muet ou planté ne doit pas bloquer le sidecar pour tout le monde
+            conn.settimeout(5)
         except Exception:
             traceback.print_exc()
             continue

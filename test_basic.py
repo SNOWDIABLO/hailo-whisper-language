@@ -45,3 +45,11 @@ def test_scrub_pure_silence_is_empty():
     assert scrub_hallucinations("♪ ♪ ♪") == ""
     assert scrub_hallucinations("[Music]") == ""
     assert scrub_hallucinations("   ...  ") == ""
+
+
+# Vérifie qu'une vraie phrase hors alphabet latin n'est pas jetée.
+def test_scrub_keeps_non_latin_speech():
+    assert scrub_hallucinations("Привет, как дела?") == "Привет, как дела?"
+    assert scrub_hallucinations("[Music] 你好世界") == "你好世界"
+    assert scrub_hallucinations("مرحبا") == "مرحبا"
+    assert scrub_hallucinations("こんにちは ♪") == "こんにちは"
